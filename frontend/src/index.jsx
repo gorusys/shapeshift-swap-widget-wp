@@ -57,7 +57,8 @@ function mount(el, options = {}) {
  * isBuyAssetLocked).
  */
 const urlOverrides = parseQueryOverrides(
-  typeof window !== 'undefined' ? window.location.search : ''
+  typeof window !== 'undefined' ? window.location.search : '',
+  typeof window !== 'undefined' ? window.location.hash : ''
 )
 
 /** Merge global config + per-instance options into SwapWidget props. */
