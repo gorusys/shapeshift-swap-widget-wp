@@ -2,6 +2,7 @@ import '@shapeshiftoss/swap-widget/style.css'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { SwapWidget } from '@shapeshiftoss/swap-widget'
+import { parseQueryOverrides } from './query-overrides.js'
 
 // Per-container root registry so mounts are idempotent (no double-init).
 const roots = new Map()
@@ -50,6 +51,15 @@ function mount(el, options = {}) {
   return handle
 }
 
+/**
+ * Precedence: global WP settings -> per-container data-ssw-options ->
+ * validated URL query overrides (only defaultBuyAsset, defaultSellAsset,
+ * isBuyAssetLocked).
+ */
+const urlOverrides = parseQueryOverrides(
+  typeof window !== 'undefined' ? window.location.search : ''
+)
+
 /** Merge global config + per-instance options into SwapWidget props. */
 function mergedOptions(instanceOptions) {
   const cfg =
@@ -74,6 +84,13 @@ function mergedOptions(instanceOptions) {
   if ('isBuyAssetLocked' in props) {
     props.isBuyAssetLocked = !!props.isBuyAssetLocked
   }
+
+  // URL query overrides: highest precedence, but only validated fields.
+  Object.keys(urlOverrides).forEach((k) => {
+    if (urlOverrides[k] !== undefined && urlOverrides[k] !== null) {
+      props[k] = urlOverrides[k]
+    }
+  })
 
   return props
 }
