@@ -44,45 +44,100 @@ const BLOCKED_PARAMS = new Set([
 const LOCKED_TRUTHY = new Set(['1', 'true', 'yes', 'on']);
 
 /**
- * Parse validated URL query-parameter overrides from a search string.
+ * Normalize an asset id value, restoring the 0x prefix on EVM CAIP-19
+ * token references that were specified without it (WAF-safe / hex-literal
+ * bypass syntax).
+ *
+ * Nginx / ModSecurity WAF rules on DreamHost block any "0x<hex>" literal
+ * in URL query strings (403 Forbidden), whereas omitting "0x" passes through
+ * and returns HTTP 200. This helper re-attaches the "0x" prefix so the
+ * swap widget receives the standard CAIP-19 format.
+ *
+ * @param {string} value — raw asset id value from URL
+ * @returns {string} — normalized asset id (0x restored for bare EVM hex)
+ */
+export function normalizeAssetId(value) {
+  if (!CAIP19_RE.test(value)) {
+    return value;
+  }
+
+  // EVM token reference with bare 40-char hex (no 0x prefix):
+  //   eip155:8453/erc20:acfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf
+  // Restore the 0x prefix so the widget receives valid CAIP-19.
+  const EVM_BARE_HEX_RE = /^eip155:\d+\/(erc20|erc721|erc1155):([0-9a-fA-F]{40})$/;
+  if (EVM_BARE_HEX_RE.test(value)) {
+    return value.replace(
+      /(erc20|erc721|erc1155):([0-9a-fA-F]{40})$/,
+      '$1:0x$2'
+    );
+  }
+
+  // Standard CAIP-19 with 0x, non-EVM CAIP-19 — pass through unchanged.
+  return value;
+}
+
+/**
+ * Parse validated URL query-parameter overrides from a search string and
+ * optional hash fragment.
+ *
+ * Query string takes precedence over hash fragment when both specify the
+ * same parameter. The same BLOCKED_PARAMS security guarantee applies to
+ * both sources.
  *
  * @param {string} search — window.location.search (e.g. "?buy=eip155:8453/...&buyLocked=1")
+ * @param {string} [hash=""] — window.location.hash (e.g. "#buy=eip155:8453/...")
  * @returns {object} — validated props object (only defaultBuyAsset, defaultSellAsset, isBuyAssetLocked)
  */
-export function parseQueryOverrides(search) {
+export function parseQueryOverrides(search, hash = '') {
+  // Parse query string (higher precedence)
   const params = new URLSearchParams(
     search.startsWith('?') ? search.slice(1) : search
   );
 
+  // Parse hash fragment (lower precedence — fallback)
+  let hashStr = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (hashStr.startsWith('?')) {
+    hashStr = hashStr.slice(1);
+  }
+  const hashParams = new URLSearchParams(hashStr);
+
   const overrides = {};
 
-  for (const [key, value] of params) {
-    // Security gate: never allow blocked or unknown params.
-    if (BLOCKED_PARAMS.has(key)) {
-      continue;
-    }
-
-    const prop = PARAM_MAP[key];
-
-    if (!prop) {
-      // Unknown/unmapped param — ignore.
-      continue;
-    }
-
-    if (prop === 'isBuyAssetLocked') {
-      if (LOCKED_TRUTHY.has(value.trim().toLowerCase())) {
-        overrides.isBuyAssetLocked = true;
+  // Helper: process a single param source, writing into overrides.
+  function processParams(sourceParams) {
+    for (const [key, value] of sourceParams) {
+      // Security gate: never allow blocked or unknown params.
+      if (BLOCKED_PARAMS.has(key)) {
+        continue;
       }
-      continue;
-    }
 
-    // Asset id params (defaultBuyAsset, defaultSellAsset)
-    const trimmed = value.trim();
-    if (CAIP19_RE.test(trimmed)) {
-      overrides[prop] = trimmed;
+      const prop = PARAM_MAP[key];
+
+      if (!prop) {
+        // Unknown/unmapped param — ignore.
+        continue;
+      }
+
+      if (prop === 'isBuyAssetLocked') {
+        if (LOCKED_TRUTHY.has(value.trim().toLowerCase())) {
+          overrides.isBuyAssetLocked = true;
+        }
+        continue;
+      }
+
+      // Asset id params (defaultBuyAsset, defaultSellAsset)
+      const trimmed = value.trim();
+      const normalized = normalizeAssetId(trimmed);
+      if (CAIP19_RE.test(normalized)) {
+        overrides[prop] = normalized;
+      }
+      // Malformed / non-CAIP-19 values are silently ignored (security).
     }
-    // Malformed / non-CAIP-19 values are silently ignored (security).
   }
+
+  // Hash first (lower precedence), then query string overwrites.
+  processParams(hashParams);
+  processParams(params);
 
   return overrides;
 }

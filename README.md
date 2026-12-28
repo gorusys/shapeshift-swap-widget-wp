@@ -182,12 +182,53 @@ Precedence (highest wins): **URL query override > per-container `data-ssw-option
 | `sell` or `sellAsset` | `defaultSellAsset` | CAIP-19 asset id string | `sell=eip155:1/slip44:60` |
 | `buyLocked` | `isBuyAssetLocked` | `1` / `true` / `yes` / `on` (case-insensitive) | `buyLocked=1` |
 
-### Deep-link example
+### WAF-safe 0x-omitted EVM query syntax
 
-Prefill to swap FROM ETH (native) TO VVV on Base, with the buy asset locked:
+Nginx / ModSecurity WAF rules on DreamHost block any `0x<hex>` literal in URL
+query strings (403 Forbidden). You can omit the `0x` prefix on EVM token
+addresses — the plugin automatically restores it before passing the asset id
+to the swap widget.
+
+```
+https://yoursite.com/swap/?sell=eip155:1/slip44:60&buy=eip155:8453/erc20:acfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
+```
+
+The `0x` is only re-attached when the value exactly matches a valid EVM CAIP-19
+pattern with 40 bare hex characters. Standard `0x`-prefixed CAIP-19,
+non-EVM CAIP-19 (bip122, cosmos, solana, slip44), and malformed values are
+all passed through unchanged.
+
+### Hash fragment fallback
+
+If query-parameter prefill is blocked or inconvenient, the same parameters can
+be passed in the URL hash fragment (`#...`). The hash fragment is parsed
+identically to the query string — same parameter names, same normalization,
+same security guarantees:
+
+```
+https://yoursite.com/swap/#buy=eip155:8453/erc20:acfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
+```
+
+**Precedence:** query string wins when both specify the same parameter.
+
+### Deep-link examples
+
+Standard (with 0x — may be blocked by WAF):
 
 ```
 https://yoursite.com/swap/?sell=eip155:1/slip44:60&buy=eip155:8453/erc20:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
+```
+
+WAF-safe (0x omitted — passes DreamHost ModSecurity):
+
+```
+https://yoursite.com/swap/?sell=eip155:1/slip44:60&buy=eip155:8453/erc20:acfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
+```
+
+Hash fragment (bypasses WAF entirely — no query string):
+
+```
+https://yoursite.com/swap/#?sell=eip155:1/slip44:60&buy=eip155:8453/erc20:acfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
 ```
 
 ### Security guarantee
