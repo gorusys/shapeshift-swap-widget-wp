@@ -47,6 +47,7 @@ with `npm run build`.
 - **Config via per-container `data-ssw-options`**: each rendered container carries its full config as a JSON `data-ssw-options` attribute; the bundle mounts from that. (`wp_localize_script` does **not** emit data for module scripts, so it is not relied on; the global config is only a fallback if present.)
 - **Built-in `process` shim**: the plugin prints a tiny global `window.process` shim before the module — the web3 dependencies (viem/wagmi/@reown) reference Node globals and would otherwise throw `process is not defined`. No setup needed.
 - **CSS isolation**: each mount is wrapped in `isolation: isolate` so the widget's global stylesheet can't bleed into the theme (and vice-versa).
+- **URL query-parameter prefill**: validated CAIP-19 asset ids can be passed via URL query parameters to prefill the swap widget — useful for deep-links, campaigns, and sharing specific swap targets (see [URL Query Parameters](#url-query-parameters)).
 
 ---
 
@@ -170,13 +171,48 @@ in a template:
 
 ---
 
+## URL Query Parameters
+
+Query parameters in the page URL can prefill the swap widget on page load.
+Precedence (highest wins): **URL query override > per-container `data-ssw-options` > global WP Settings**.
+
+| Parameter | Maps to | Type | Example |
+|-----------|---------|------|---------|
+| `buy` or `buyAsset` | `defaultBuyAsset` | CAIP-19 asset id string | `buy=eip155:8453/erc20:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf` |
+| `sell` or `sellAsset` | `defaultSellAsset` | CAIP-19 asset id string | `sell=eip155:1/slip44:60` |
+| `buyLocked` | `isBuyAssetLocked` | `1` / `true` / `yes` / `on` (case-insensitive) | `buyLocked=1` |
+
+### Deep-link example
+
+Prefill to swap FROM ETH (native) TO VVV on Base, with the buy asset locked:
+
+```
+https://yoursite.com/swap/?sell=eip155:1/slip44:60&buy=eip155:8453/erc20:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf&buyLocked=1
+```
+
+### Security guarantee
+
+The following parameters are **NEVER** read from the URL, even if present:
+
+- `partnerCode` / `partner`
+- `walletConnectProjectId` / `projectId`
+- `theme`
+- `class`
+
+These fields can only be set via **WordPress admin Settings** or per-container
+`data-ssw-options` (shortcode/block attributes). This prevents affiliate code
+theft, wallet-connect hijacking, and theme injection through shared deep-links.
+
+---
+
 ## Development / CI
 
 CI (`.github/workflows/ci.yml`) runs on every PR:
 
 1. **PHP lint** — `php -l` on `shapeshift-swap-widget.php`.
 2. **Lockfile validity** — parses `frontend/package-lock.json` as JSON.
-3. **Frontend build** — `npm ci` then `npm run build`.
+3. **Unit tests** — `npm test` runs `frontend/test/query-overrides.test.mjs` via Node's built-in test runner.
+4. **Frontend build** — `npm ci` then `npm run build`.
 
 No `dist/` is committed; CI builds it from source.
 
