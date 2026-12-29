@@ -282,6 +282,11 @@ final class ShapeShift_Swap_Widget {
 
         $this->active_placements[ $container_id ] = $options;
 
+        // Classic themes render content after wp_enqueue_scripts has fired.
+        if ( did_action( 'wp_enqueue_scripts' ) ) {
+            $this->maybe_enqueue_assets();
+        }
+
         return sprintf(
             '<div id="%1$s" class="%2$s" data-ssw-container="%3$s" data-ssw-options="%4$s"></div>',
             esc_attr( $container_id ),
