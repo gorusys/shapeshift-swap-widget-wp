@@ -4,6 +4,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { SwapWidget } from '@shapeshiftoss/swap-widget'
 import { parseQueryOverrides } from './query-overrides.js'
+import { observeContainerWidth } from './narrow-container.js'
 
 // Per-container root registry so mounts are idempotent (no double-init).
 const roots = new Map()
@@ -47,7 +48,7 @@ function mount(el, options = {}) {
       <SwapWidget {...mergedOptions(options)} />
     </Isolated>
   )
-  const handle = { root, element }
+  const handle = { root, element, widthObserver: observeContainerWidth(element) }
   roots.set(id, handle)
   return handle
 }
