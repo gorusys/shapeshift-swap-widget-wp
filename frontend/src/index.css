@@ -1,0 +1,23 @@
+/* The widget ships with min-width: 420px, which overflows sidebars and phones. */
+.shapeshift-swap-wrap .ssw-widget {
+  min-width: 0;
+}
+
+/* When space is tight, wrap the token button and the quote amount. */
+.shapeshift-swap-wrap .ssw-input-row,
+.shapeshift-swap-wrap .ssw-quote-selector,
+.shapeshift-swap-wrap .ssw-quote-amount-row {
+  flex-wrap: wrap;
+}
+
+.shapeshift-swap-wrap .ssw-amount-input {
+  flex: 1 1 100px;
+}
+
+.shapeshift-swap-wrap .ssw-quote-amount-row {
+  justify-content: flex-end;
+}
+
+.shapeshift-swap-wrap .ssw-quote-right {
+  margin-left: auto;
+}
