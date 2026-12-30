@@ -21,3 +21,21 @@
 .shapeshift-swap-wrap .ssw-quote-right {
   margin-left: auto;
 }
+
+/* Stacked token picker (phones): give the token list room, and let the chain
+   list shrink so it scrolls instead of spilling over the tokens. */
+.shapeshift-swap-wrap .ssw-token-panel {
+  flex-basis: 320px;
+  min-height: 0;
+}
+
+.shapeshift-swap-wrap .ssw-chain-list {
+  min-height: 0;
+}
+
+/* The mount wrapper is isolated, so an open popup needs its container raised
+   to sit above theme menus and other widgets. */
+.shapeshift-swap-wrap:has(.ssw-modal-backdrop, .ssw-quotes-modal-backdrop) {
+  position: relative;
+  z-index: 100000;
+}
