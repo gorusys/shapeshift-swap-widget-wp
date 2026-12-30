@@ -21,3 +21,34 @@
 .shapeshift-swap-wrap .ssw-quote-right {
   margin-left: auto;
 }
+
+/* Narrow containers (sidebar embeds): stack the token-select modal so the
+   fixed-width chain sidebar does not squeeze the token list. This mirrors the
+   upstream viewport media query, keyed on the container instead of the
+   viewport. The .ssw-narrow class is toggled by ResizeObserver — see
+   src/narrow-container.js. */
+.shapeshift-swap-wrap.ssw-narrow .ssw-modal-content {
+  flex-direction: column;
+}
+
+.shapeshift-swap-wrap.ssw-narrow .ssw-chain-sidebar {
+  width: 100%;
+  border-right: none;
+  border-bottom: 1px solid var(--ssw-border);
+  max-height: 200px;
+}
+
+.shapeshift-swap-wrap.ssw-narrow .ssw-chain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.shapeshift-swap-wrap.ssw-narrow .ssw-chain-item {
+  padding: 8px 12px;
+}
+
+.shapeshift-swap-wrap.ssw-narrow .ssw-chain-name {
+  font-size: 13px;
+}
