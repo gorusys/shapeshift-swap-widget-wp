@@ -270,5 +270,4 @@ No `dist/` is committed; CI builds it from source.
 | `Cannot read properties of undefined (reading 'createContext')` | This means React got bundled twice. Use the shipped single-file build (`inlineDynamicImports`); do **not** re-enable code-split output or split React into its own chunk. |
 | "Cannot use import statement outside a module" | Old WP (<6.5) fallback must tag the script `type="module"`; verify the loader tag filter applied. |
 | Theme CSS bleeding into widget | The mount wraps in `isolation: isolate`; if a theme rule still leaks, scope overrides under `.shapeshift-swap-wrap`. |
-| Widget overflows a narrow sidebar, or the token list is squeezed | The bundle drops the widget's `min-width: 420px` and toggles `.ssw-narrow` on the container when it measures under 420px, which stacks the token-select modal. If overflow persists, a theme rule is forcing width — inspect `.shapeshift-swap-wrap` in devtools. |
 | Redirect flows (Cosmos/Zcash/Tron/Sui/TON/NEAR/Starknet) | The widget redirects to app.shapeshift.com to complete swaps on those chains — expected UX. |
