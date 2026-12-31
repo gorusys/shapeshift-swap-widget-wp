@@ -23,14 +23,18 @@
 }
 
 /* Stacked token picker (phones): give the token list room, and let the chain
-   list shrink so it scrolls instead of spilling over the tokens. */
-.shapeshift-swap-wrap .ssw-token-panel {
-  flex-basis: 320px;
-  min-height: 0;
-}
+   list shrink so it scrolls instead of spilling over the tokens. Scoped to the
+   same breakpoint as the upstream stacking rules — the row layout on wider
+   screens keeps the library's own `flex: 1` / `min-height: 300px` values. */
+@media (max-width: 600px) {
+  .shapeshift-swap-wrap .ssw-token-panel {
+    flex-basis: 320px;
+    min-height: 0;
+  }
 
-.shapeshift-swap-wrap .ssw-chain-list {
-  min-height: 0;
+  .shapeshift-swap-wrap .ssw-chain-list {
+    min-height: 0;
+  }
 }
 
 /* The mount wrapper is isolated, so an open popup needs its container raised
