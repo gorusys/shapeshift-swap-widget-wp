@@ -43,3 +43,47 @@
   position: relative;
   z-index: 100000;
 }
+
+/* Theme form styles outrank the widget's own, so restate its input styles. */
+.shapeshift-swap-wrap .ssw-widget input:is(.ssw-amount-input, .ssw-receive-input, .ssw-chain-search, .ssw-token-search),
+.shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input {
+  height: auto;
+  margin: 0;
+  padding: 1px 2px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ssw-text-primary);
+  font-size: 14px;
+  line-height: normal;
+  outline: none;
+}
+
+.shapeshift-swap-wrap .ssw-widget input.ssw-amount-input {
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.shapeshift-swap-wrap .ssw-widget input:is(.ssw-chain-search, .ssw-token-search),
+.shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input {
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--ssw-border);
+  border-radius: var(--ssw-radius-sm);
+  background: var(--ssw-bg-input);
+}
+
+.shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input {
+  padding: 10px 28px 10px 12px;
+  background: var(--ssw-bg-tertiary);
+}
+
+.shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom.ssw-selected input {
+  border-color: var(--ssw-accent);
+  background: var(--ssw-accent-light);
+}
+
+.shapeshift-swap-wrap .ssw-widget input:is(.ssw-chain-search, .ssw-token-search):focus,
+.shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input:focus {
+  border-color: var(--ssw-accent);
+}
